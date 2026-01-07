@@ -1,0 +1,412 @@
+# ============================================
+# SYSTÈME D'AUTHENTIFICATION PHP - FICHIER .HTACCESS
+# ============================================
+# Version: 1.0.0
+# Dernière mise à jour: 2024
+# ============================================
+
+# ----------------------------------------------------------------------
+# CONFIGURATION GÉNÉRALE DU SERVEUR
+# ----------------------------------------------------------------------
+
+# Activer le moteur de réécriture
+RewriteEngine On
+
+# Définir le répertoire de base (modifier si nécessaire)
+# RewriteBase /auth-system/
+
+# Désactiver l'indexation du répertoire
+Options -Indexes
+
+# Suivre les liens symboliques
+Options +FollowSymLinks -SymLinksIfOwnerMatch
+
+# ----------------------------------------------------------------------
+# RÈGLES DE RÉÉCRITURE D'URL (URLs propres)
+# ----------------------------------------------------------------------
+
+# Rediriger toutes les requêtes vers index.php (si utilisation de routing)
+# RewriteCond %{REQUEST_FILENAME} !-f
+# RewriteCond %{REQUEST_FILENAME} !-d
+# RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+
+# Règles spécifiques pour le système d'authentification
+# Protéger les fichiers sensibles
+RewriteRule ^\.env$ - [F,L,NC]
+RewriteRule ^\.git - [F,L]
+RewriteRule ^\.svn - [F,L]
+RewriteRule ^composer\.(json|lock)$ - [F,L]
+RewriteRule ^package\.json$ - [F,L]
+
+# Empêcher l'accès direct aux fichiers de configuration
+RewriteRule ^includes/config\.php$ - [F,L,NC]
+RewriteRule ^includes/database\.php$ - [F,L,NC]
+RewriteRule ^includes/oauth-config\.php$ - [F,L,NC]
+
+# Empêcher l'accès aux répertoires sensibles
+RewriteRule ^logs/.*\.log$ - [F,L,NC]
+RewriteRule ^cache/.*$ - [F,L,NC]
+RewriteRule ^vendor/.*$ - [F,L,NC]
+
+# Rediriger l'accès à l'installateur après installation
+RewriteCond %{REQUEST_URI} ^/installation\.php$ [NC]
+RewriteCond %{DOCUMENT_ROOT}/config.installed -f
+RewriteRule ^(.*)$ index.php [R=403,L]
+
+# ----------------------------------------------------------------------
+# SÉCURITÉ - PROTECTION DES FICHIERS
+# ----------------------------------------------------------------------
+
+# Bloquer l'accès aux fichiers de sauvegarde
+<FilesMatch "\.(bak|config|sql|fla|psd|ini|log|sh|inc|swp|dist|save|backup|old|orig)$">
+    Order allow,deny
+    Deny from all
+    Satisfy All
+</FilesMatch>
+
+# Protéger les fichiers .htaccess et .htpasswd
+<Files ~ "^\.ht">
+    Order allow,deny
+    Deny from all
+    Satisfy All
+</Files>
+
+# Protéger les fichiers de base de données
+<FilesMatch "\.(db|sqlite|sqlite3|mdb)$">
+    Order allow,deny
+    Deny from all
+    Satisfy All
+</FilesMatch>
+
+# Protéger les fichiers de configuration PHP
+<FilesMatch "^(config|database|oauth-config|functions)\.php$">
+    Order allow,deny
+    Deny from all
+    Satisfy All
+</FilesMatch>
+
+# Protéger les fichiers d'installation
+<FilesMatch "^(install|setup|installation)\.(php|html?)$">
+    Order allow,deny
+    Deny from all
+    Satisfy All
+</FilesMatch>
+
+# ----------------------------------------------------------------------
+# EN-TÊTES DE SÉCURITÉ HTTP (HTTPS)
+# ----------------------------------------------------------------------
+
+# Forcer HTTPS (décommenter en production)
+# RewriteCond %{HTTPS} off
+# RewriteCond %{HTTP_HOST} !^localhost(:[0-9]+)?$ [NC]
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
+
+# En-têtes de sécurité
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set X-XSS-Protection "1; mode=block"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+
+# Content Security Policy (CSP) - À adapter selon vos besoins
+# Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: https:; font-src 'self' https://cdnjs.cloudflare.com; connect-src 'self';"
+
+# Désactiver l'affichage des informations du serveur
+ServerSignature Off
+
+# ----------------------------------------------------------------------
+# COMPRESSION ET PERFORMANCE
+# ----------------------------------------------------------------------
+
+# Compression GZIP
+<IfModule mod_deflate.c>
+    # Activer la compression pour les types de fichiers spécifiés
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/font-woff
+    AddOutputFilterByType DEFLATE application/font-woff2
+    AddOutputFilterByType DEFLATE application/vnd.ms-fontobject
+    AddOutputFilterByType DEFLATE image/svg+xml
+    
+    # Supprimer les bogues des navigateurs
+    BrowserMatch ^Mozilla/4 gzip-only-text/html
+    BrowserMatch ^Mozilla/4\.0[678] no-gzip
+    BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
+    Header append Vary User-Agent
+</IfModule>
+
+# Mise en cache des fichiers statiques
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Images
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    
+    # CSS, JavaScript
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType application/x-javascript "access plus 1 month"
+    
+    # Polices
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+    ExpiresByType application/vnd.ms-fontobject "access plus 1 year"
+    
+    # Autres
+    ExpiresByType application/pdf "access plus 1 month"
+    ExpiresByType application/x-shockwave-flash "access plus 1 month"
+</IfModule>
+
+# ----------------------------------------------------------------------
+# GESTION DES ERREURS ET PAGES PERSONNALISÉES
+# ----------------------------------------------------------------------
+
+# Pages d'erreur personnalisées
+ErrorDocument 400 /errors/400.html
+ErrorDocument 401 /errors/401.html
+ErrorDocument 403 /errors/403.html
+ErrorDocument 404 /errors/404.html
+ErrorDocument 500 /errors/500.html
+ErrorDocument 502 /errors/502.html
+ErrorDocument 503 /errors/503.html
+ErrorDocument 504 /errors/504.html
+
+# Pour des pages d'erreur en PHP (recommandé)
+ErrorDocument 400 /error.php?code=400
+ErrorDocument 401 /error.php?code=401
+ErrorDocument 403 /error.php?code=403
+ErrorDocument 404 /error.php?code=404
+ErrorDocument 500 /error.php?code=500
+
+# Créer un fichier error.php dans la racine avec le code suivant :
+# <?php
+# http_response_code($_GET['code'] ?? 404);
+# include 'includes/header.php';
+# echo '<div class="container py-5"><h1>Erreur ' . $_GET['code'] . '</h1></div>';
+# include 'includes/footer.php';
+
+# ----------------------------------------------------------------------
+# PROTECTION CONTRE LES ATTAQUES
+# ----------------------------------------------------------------------
+
+# Protection contre les injections de fichiers
+RewriteCond %{REQUEST_METHOD} GET
+RewriteCond %{QUERY_STRING} [a-zA-Z0-9_]=http:// [OR]
+RewriteCond %{QUERY_STRING} [a-zA-Z0-9_]=https:// [OR]
+RewriteCond %{QUERY_STRING} [a-zA-Z0-9_]=(\.\.//?)+ [OR]
+RewriteCond %{QUERY_STRING} [a-zA-Z0-9_]=/([a-z0-9_.]//?)+ [NC,OR]
+RewriteCond %{QUERY_STRING} \=PHP[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12} [NC,OR]
+RewriteCond %{QUERY_STRING} (\.\./|%2e%2e%2f|%2e%2e/|\.\.%2f|%2e\.%2f|%2e\./|\.%2e%2f|\.%2e/) [NC,OR]
+RewriteCond %{QUERY_STRING} ftp\: [NC,OR]
+RewriteCond %{QUERY_STRING} http\: [NC,OR]
+RewriteCond %{QUERY_STRING} https\: [NC,OR]
+RewriteCond %{QUERY_STRING} \=\|w\| [NC,OR]
+RewriteCond %{QUERY_STRING} ^(.*)/self/(.*)$ [NC,OR]
+RewriteCond %{QUERY_STRING} ^(.*)cPath=http://(.*)$ [NC,OR]
+RewriteCond %{QUERY_STRING} (\<|%3C).*script.*(\>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (<|%3C)([^s]*s)+cript.*(>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (\<|%3C).*embed.*(\>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (<|%3C)([^e]*e)+mbed.*(>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (\<|%3C).*object.*(\>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (<|%3C)([^o]*o)+bject.*(>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (\<|%3C).*iframe.*(\>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (<|%3C)([^i]*i)+frame.*(>|%3E) [NC]
+RewriteRule ^.*$ index.php [F,L]
+
+# Protection contre les robots malveillants
+RewriteCond %{HTTP_USER_AGENT} ^$ [OR]
+RewriteCond %{HTTP_USER_AGENT} ^(-|\.|') [OR]
+RewriteCond %{HTTP_USER_AGENT} ^.*(<|>|'|%0A|%0D|%27|%3C|%3E|%00).* [NC,OR]
+RewriteCond %{HTTP_USER_AGENT} ^.*(libwww-perl|wget|python|nikto|curl|scan|java|winhttp|clshttp|loader).* [NC,OR]
+RewriteCond %{HTTP_USER_AGENT} ^.*(harvest|audit|dirbuster|pangolin|nmap|sqln|-scan|hydra|parser|libwww|python|perl).* [NC]
+RewriteRule ^.*$ - [F,L]
+
+# Bloquer certains référents indésirables
+RewriteCond %{HTTP_REFERER} ^http(s)?://(www\.)?.*(semalt|kambasoft|buttons-for-website|social-buttons|ranksonic|best-seo-solution).*$ [NC]
+RewriteRule .* - [F,L]
+
+# ----------------------------------------------------------------------
+# CONFIGURATION PHP (si mod_php est disponible)
+# ----------------------------------------------------------------------
+
+<IfModule mod_php.c>
+    # Désactiver l'affichage des erreurs en production
+    php_flag display_errors off
+    php_flag display_startup_errors off
+    php_flag html_errors off
+    
+    # Activer la journalisation des erreurs
+    php_flag log_errors on
+    
+    # Limite d'exécution
+    php_value max_execution_time 300
+    
+    # Limite de mémoire
+    php_value memory_limit 256M
+    
+    # Taille maximale d'upload
+    php_value upload_max_filesize 5M
+    php_value post_max_size 10M
+    
+    # Timezone
+    php_value date.timezone "Europe/Paris"
+    
+    # Sécurité
+    php_flag expose_php off
+    php_flag session.use_only_cookies on
+    php_flag session.cookie_httponly on
+    php_flag session.use_strict_mode on
+</IfModule>
+
+<IfModule mod_php7.c>
+    # Mêmes réglages pour PHP 7
+    php_flag display_errors off
+    php_flag display_startup_errors off
+    php_flag html_errors off
+    php_flag log_errors on
+    php_value max_execution_time 300
+    php_value memory_limit 256M
+    php_value upload_max_filesize 5M
+    php_value post_max_size 10M
+    php_value date.timezone "Europe/Paris"
+    php_flag expose_php off
+    php_flag session.use_only_cookies on
+    php_flag session.cookie_httponly on
+    php_flag session.use_strict_mode on
+</IfModule>
+
+# ----------------------------------------------------------------------
+# CONFIGURATION DES SESSIONS
+# ----------------------------------------------------------------------
+
+<IfModule mod_headers.c>
+    # Protéger les cookies de session
+    Header always edit Set-Cookie (.*) "$1; HttpOnly; SameSite=Strict"
+    
+    # En production, ajouter Secure
+    # Header always edit Set-Cookie (.*) "$1; HttpOnly; Secure; SameSite=Strict"
+</IfModule>
+
+# ----------------------------------------------------------------------
+# RÉGLAGES SPÉCIFIQUES AU SYSTÈME D'AUTHENTIFICATION
+# ----------------------------------------------------------------------
+
+# Autoriser l'accès aux avatars
+<FilesMatch "\.(jpg|jpeg|png|gif|webp)$">
+    Order allow,deny
+    Allow from all
+    Satisfy Any
+</FilesMatch>
+
+# Empêcher l'exécution de PHP dans les répertoires d'upload
+<Directory ~ "/uploads/">
+    <FilesMatch "\.php$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</Directory>
+
+# Autoriser l'accès aux fichiers CSS et JS
+<FilesMatch "\.(css|js|map)$">
+    Order allow,deny
+    Allow from all
+    Satisfy Any
+</FilesMatch>
+
+# Protection contre les hotlinks (liens directs vers vos images)
+RewriteCond %{HTTP_REFERER} !^$
+RewriteCond %{HTTP_REFERER} !^http(s)?://(www\.)?votre-domaine\.com [NC]
+RewriteRule \.(jpg|jpeg|png|gif|webp)$ - [NC,F,L]
+
+# ----------------------------------------------------------------------
+# RÉDIRECTIONS IMPORTANTES
+# ----------------------------------------------------------------------
+
+# Rediriger www vers non-www (ou l'inverse)
+# RewriteCond %{HTTP_HOST} ^www\.votre-domaine\.com [NC]
+# RewriteRule ^(.*)$ https://votre-domaine.com/$1 [R=301,L]
+
+# Rediriger vers la page de maintenance si nécessaire
+# RewriteCond %{REMOTE_ADDR} !^123\.456\.789\.000
+# RewriteCond %{REQUEST_URI} !^/maintenance\.html$
+# RewriteRule ^(.*)$ /maintenance.html [R=307,L]
+
+# ----------------------------------------------------------------------
+# OPTIMISATION POUR LES MOBILES
+# ----------------------------------------------------------------------
+
+# Détection des appareils mobiles (optionnel)
+# RewriteCond %{HTTP_USER_AGENT} "android|blackberry|iphone|ipod|iemobile|opera mobile|palmos|webos|googlebot-mobile" [NC]
+# RewriteRule ^$ /mobile/ [L,R=302]
+
+# ----------------------------------------------------------------------
+# RÉGLAGES POUR LES FICHIERS CSV/EXCEL (si export de données)
+# ----------------------------------------------------------------------
+
+<FilesMatch "\.(csv|xls|xlsx)$">
+    # Forcer le téléchargement
+    Header set Content-Disposition attachment
+    # Désactiver la mise en cache
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires 0
+</FilesMatch>
+
+# ----------------------------------------------------------------------
+# COMPATIBILITÉ AVEC LES ANCIENS NAVIGATEURS
+# ----------------------------------------------------------------------
+
+# Support des polices WOFF2
+<IfModule mod_mime.c>
+    AddType application/font-woff2 .woff2
+    AddType application/vnd.ms-fontobject .eot
+    AddType application/x-font-ttf .ttf
+    AddType font/opentype .otf
+</IfModule>
+
+# ----------------------------------------------------------------------
+# CONFIGURATION DES CORS (Cross-Origin Resource Sharing)
+# ----------------------------------------------------------------------
+
+# À configurer si vous avez besoin d'API cross-domain
+# Header set Access-Control-Allow-Origin "*"
+# Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+# Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+
+# Pour les requêtes preflight OPTIONS
+# RewriteCond %{REQUEST_METHOD} OPTIONS
+# RewriteRule ^(.*)$ $1 [R=200,L]
+
+# ----------------------------------------------------------------------
+# FIN DU FICHIER .HTACCESS
+# ----------------------------------------------------------------------
+
+# Note : Testez toujours les modifications en environnement de développement
+# avant de les déployer en production.
+
+# Pour vérifier la syntaxe du fichier .htaccess :
+# apache2ctl -t
+# ou
+# httpd -t
+
+# En cas d'erreur 500, vérifiez les logs d'Apache :
+# tail -f /var/log/apache2/error.log
+
+# Documentation Apache :
+# https://httpd.apache.org/docs/current/mod/mod_rewrite.html

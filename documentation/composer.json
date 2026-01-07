@@ -1,0 +1,163 @@
+{
+    "name": "votre-nom/auth-system",
+    "description": "Système d'authentification PHP complet avec OAuth (Google, Facebook, Microsoft), gestion de profils et sécurité avancée",
+    "type": "project",
+    "keywords": [
+        "authentication",
+        "oauth",
+        "php",
+        "login",
+        "registration",
+        "security",
+        "google",
+        "facebook",
+        "microsoft"
+    ],
+    "homepage": "https://github.com/votre-nom/auth-system",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Votre Nom",
+            "email": "votre@email.com",
+            "homepage": "https://votre-site.com",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "email": "support@votre-site.com",
+        "issues": "https://github.com/votre-nom/auth-system/issues",
+        "wiki": "https://github.com/votre-nom/auth-system/wiki",
+        "source": "https://github.com/votre-nom/auth-system",
+        "docs": "https://github.com/votre-nom/auth-system/docs"
+    },
+    "require": {
+        "php": ">=7.4.0",
+        "ext-pdo": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-json": "*",
+        "ext-curl": "*",
+        "ext-gd": "*",
+        "ext-fileinfo": "*",
+        
+        "league/oauth2-client": "^2.7",
+        "league/oauth2-google": "^4.0",
+        "league/oauth2-facebook": "^5.1",
+        "thenetworg/oauth2-azure": "^2.1",
+        
+        "phpmailer/phpmailer": "^6.8",
+        "vlucas/phpdotenv": "^5.5",
+        "ramsey/uuid": "^4.7",
+        "ircmaxell/random-lib": "^1.2",
+        "robthree/twofactorauth": "^1.8",
+        
+        "monolog/monolog": "^3.4",
+        "symfony/polyfill-mbstring": "^1.27",
+        "symfony/var-dumper": "^7.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0",
+        "mockery/mockery": "^1.6",
+        "fakerphp/faker": "^1.23",
+        "squizlabs/php_codesniffer": "^3.8",
+        "phpstan/phpstan": "^1.10",
+        "friendsofphp/php-cs-fixer": "^3.25",
+        "php-coveralls/php-coveralls": "^2.6",
+        "psy/psysh": "^0.11",
+        "filp/whoops": "^2.15",
+        "paragonie/random_compat": "^9.99"
+    },
+    "autoload": {
+        "psr-4": {
+            "AuthSystem\\": "src/",
+            "AuthSystem\\Models\\": "src/Models/",
+            "AuthSystem\\Controllers\\": "src/Controllers/",
+            "AuthSystem\\Services\\": "src/Services/",
+            "AuthSystem\\Middleware\\": "src/Middleware/",
+            "AuthSystem\\Exceptions\\": "src/Exceptions/",
+            "AuthSystem\\Helpers\\": "src/Helpers/"
+        },
+        "files": [
+            "includes/functions.php",
+            "includes/oauth-config.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AuthSystem\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php -r \"if (!file_exists('.env')) { copy('.env.example', '.env'); echo 'Fichier .env créé depuis .env.example'; }\"",
+            "@php -r \"if (!is_dir('logs')) mkdir('logs', 0755);\"",
+            "@php -r \"if (!is_dir('cache')) mkdir('cache', 0755);\"",
+            "@php -r \"if (!is_dir('uploads/avatars')) mkdir('uploads/avatars', 0755, true);\"",
+            "@php -r \"if (!is_dir('vendor/league/oauth2-google')) echo '\\n\\n⚠️  Attention: Installation OAuth détectée.\\n   Veuillez configurer vos clés API dans .env\\n   Voir README.md pour les instructions.\\n';\""
+        ],
+        "post-update-cmd": [
+            "@php -r \"if (!file_exists('.env')) { copy('.env.example', '.env'); }\""
+        ],
+        "test": "phpunit --colors=always",
+        "test-coverage": "phpunit --coverage-html coverage",
+        "lint": "phpcs --standard=PSR12 src/ tests/",
+        "lint-fix": "phpcbf --standard=PSR12 src/ tests/",
+        "stan": "phpstan analyse --level=8 src/",
+        "cs-fix": "php-cs-fixer fix src/ --rules=@PSR12",
+        "security-check": "@php bin/security-check.php",
+        "optimize": [
+            "@php -r \"echo 'Optimisation de l\\'autoload...';\"",
+            "composer dump-autoload --optimize"
+        ],
+        "setup": [
+            "@php installation.php || echo 'Installation manuelle requise: php installation.php'"
+        ]
+    },
+    "scripts-descriptions": {
+        "test": "Exécute les tests unitaires",
+        "test-coverage": "Génère un rapport de couverture de code",
+        "lint": "Vérifie la conformité du code avec PSR-12",
+        "lint-fix": "Corrige automatiquement les problèmes de style de code",
+        "stan": "Analyse statique du code avec PHPStan",
+        "cs-fix": "Corrige le style de code avec PHP-CS-Fixer",
+        "security-check": "Vérifie les vulnérabilités de sécurité",
+        "optimize": "Optimise l'autoloader pour la production",
+        "setup": "Lance le script d'installation"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "platform-check": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/votre-nom/auth-system"
+        }
+    ],
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        },
+        "installer-paths": {
+            "vendor/{$vendor}/{$name}": ["type:composer-plugin"]
+        }
+    },
+    "suggest": {
+        "ext-redis": "Pour utiliser Redis comme cache",
+        "ext-memcached": "Pour utiliser Memcached comme cache",
+        "aws/aws-sdk-php": "Pour stocker les fichiers sur AWS S3",
+        "google/recaptcha": "Pour ajouter Google reCAPTCHA",
+        "giggsey/libphonenumber-for-php": "Pour la validation des numéros de téléphone",
+        "intervention/image": "Pour la manipulation avancée d'images",
+        "nesbot/carbon": "Pour une meilleure manipulation des dates",
+        "illuminate/database": "Pour utiliser Eloquent ORM",
+        "symfony/http-foundation": "Pour une meilleure gestion des requêtes HTTP"
+    }
+}

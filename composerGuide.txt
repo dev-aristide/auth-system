@@ -1,0 +1,26 @@
+# Installation normale
+composer install
+
+# Installation sans les dépendances de développement
+composer install --no-dev
+
+# Mise à jour des dépendances
+composer update
+
+# Mise à jour d'un package spécifique
+composer update league/oauth2-client
+
+# Vérification des vulnérabilités de sécurité
+composer audit
+
+# Optimisation de l'autoloader
+composer dump-autoload --optimize
+
+# Exécution des tests
+composer test
+
+# Vérification du style de code
+composer lint
+
+# Installation avec optimisation
+composer install --optimize-autoloader --no-dev

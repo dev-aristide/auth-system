@@ -1,0 +1,20 @@
+/projet
+│
+├── /assets
+│   ├── css/style.css
+│   └── js/script.js
+│
+├── /includes
+│   ├── config.php
+│   ├── database.php
+│   ├── functions.php
+│   └── oauth-config.php
+│
+├── /vendor (dépendances Composer)
+│
+├── register.php
+├── login.php
+├── logout.php
+├── dashboard.php
+├── index.php
+└── .env (fichier de configuration)

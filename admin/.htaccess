@@ -1,0 +1,76 @@
+# admin/.htaccess
+# Protection du dossier administrateur
+
+# Désactiver l'affichage des fichiers
+Options -Indexes
+
+# Protéger contre les accès directs
+<FilesMatch "\.(php|inc|tpl)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Autoriser l'accès uniquement aux fichiers spécifiques
+<Files "login.php">
+    Order Allow,Deny
+    Allow from all
+</Files>
+
+<Files "dashboard.php">
+    Order Allow,Deny
+    Allow from all
+</Files>
+
+<Files "monitoring.php">
+    Order Allow,Deny
+    Allow from all
+</Files>
+
+# Rediriger vers la page de connexion si accès non autorisé
+ErrorDocument 403 /admin/login.php
+
+# Empêcher l'exécution de fichiers malveillants
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Protéger contre les injections
+    RewriteCond %{QUERY_STRING} base64_encode[^(]*\([^)]*\) [OR]
+    RewriteCond %{QUERY_STRING} (<|%3C)([^s]*s)+cript.*(>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} GLOBALS(=|\[|\%[0-9A-Z]{0,2}) [OR]
+    RewriteCond %{QUERY_STRING} _REQUEST(=|\[|\%[0-9A-Z]{0,2})
+    RewriteRule .* index.php [F,L]
+    
+    # Rediriger les tentatives d'accès à des fichiers sensibles
+    RewriteRule ^(config|database|includes|logs) - [F,L]
+</IfModule>
+
+# Headers de sécurité
+<IfModule mod_headers.c>
+    # Protéger contre le clickjacking
+    Header always append X-Frame-Options SAMEORIGIN
+    
+    # Activer la protection XSS
+    Header set X-XSS-Protection "1; mode=block"
+    
+    # Empêcher le MIME sniffing
+    Header set X-Content-Type-Options nosniff
+    
+    # Politique de sécurité du contenu
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;"
+</IfModule>
+
+# Cache control
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+</IfModule>
+
+# Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>

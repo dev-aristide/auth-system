@@ -1,0 +1,44 @@
+auth-system/
+├── .env                      # Configuration de l'environnement
+├── .htaccess                 # Règles Apache
+├── index.php                 # Point d'entrée
+├── installation.php          # Script d'installation
+├── README.md                 # Documentation
+│
+├── includes/                 # Fichiers d'inclusion
+│   ├── config.php           # Configuration générale
+│   ├── database.php         # Connexion base de données
+│   ├── functions.php        # Fonctions utilitaires
+│   ├── oauth-config.php     # Configuration OAuth
+│   ├── header.php           # En-tête HTML
+│   └── footer.php           # Pied de page HTML
+│
+├── assets/                  # Ressources statiques
+│   ├── css/                # Feuilles de style
+│   ├── js/                 # Scripts JavaScript
+│   ├── images/             # Images
+│   └── uploads/            # Fichiers uploadés
+│       └── avatars/        # Avatars utilisateurs
+│
+├── pages/                   # Pages principales
+│   ├── login.php           # Connexion
+│   ├── register.php        # Inscription
+│   ├── dashboard.php       # Tableau de bord
+│   ├── profile.php         # Profil utilisateur
+│   ├── logout.php          # Déconnexion
+│   ├── forgot-password.php # Mot de passe oublié
+│   └── verify-email.php    # Vérification email
+│
+├── oauth/                  # Gestion OAuth
+│   ├── oauth-google.php    # Callback Google
+│   ├── oauth-facebook.php  # Callback Facebook
+│   └── oauth-microsoft.php # Callback Microsoft
+│
+├── admin/                  # Administration
+│   ├── users.php          # Gestion utilisateurs
+│   ├── settings.php       # Paramètres
+│   └── logs.php          # Consultation des logs
+│
+├── logs/                  # Logs d'application
+├── cache/                 # Cache
+└── vendor/               # Dépendances Composer (optionnel)
